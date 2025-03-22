@@ -1,63 +1,103 @@
-import { DefaultButton } from '../Button';
 import { Cycles } from '../Cycles';
-import { Input } from '../Input';
-import styles from 	'./styles.module.css'
-import { PlayCircleIcon, TimerIcon } from 'lucide-react';
-import { useRef, useState } from 'react';
-import { useTaskContext } from '../../contexts/TaskContext/useTaskContext';
+import { DefaultButton } from '../DefaultButton';
+import { useReducer, useRef } from 'react';
 import type { TaskModel } from '../../models/TaskModel';
+import { useTaskContext } from '../../contexts/TaskContext/useTaskContext';
+import { Input } from '../Input';
+import { PauseCircleIcon, PlayCircleIcon, StopCircleIcon } from 'lucide-react';
+import { getNextCycle } from '../../utils/getNextCycle';
+import { getNextCycleType } from '../../utils/getNextCycleType';
+import { formatSecToMin } from '../../utils/formatSecToMin';
 
-function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-  event.preventDefault();
-  console.log('submit');
+type actionType = {
+	type: 'Start' | 'stop';
 }
-
-function handleChange(setTaskName: (taskName: string) => void) {
-  return (event: React.ChangeEvent<HTMLInputElement>) => {
-    setTaskName(event.target.value);
-  }
-}
-
 
 export function MainForm() {
-  const { setState } = useTaskContext(); 
+  const { state, setState } = useTaskContext();
   const taskNameInput = useRef<HTMLInputElement>(null);
   
-  if (taskNameInput.current === null) return;
+  const nextCycle = getNextCycle(state.currentCycle);
+  const nextCycleType = getNextCycleType(nextCycle);
 
-  const taskName = taskNameInput.current.value.trim();
+  const [tempo, dispatch] = useReducer(
+	(state, action: actionType) => {
+		switch (action.type) {
+			case 'Start':
+				return {
+					...state,
+					activeTask: action.payload,
+					secondsRemaining: action.payload.duration * 60,
+					formattedSecondsRemaining: formatSecToMin(action.payload.duration * 60),
+				};
+			case 'stop':
+				return {
+					...state,
+					activeTask: null,
+					secondsRemaining: 0,
+					formattedSecondsRemaining: ,
+				};
+		}
+  },state );
 
-  if (!taskName) {
-    alert('Digite o nome da tarefa');
-    return;
+  function handleCreateNewTask(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+
+    if (taskNameInput.current === null) return;
+
+    const taskName = taskNameInput.current.value.trim();
+
+    if (!taskName) {
+      alert('Digite o nome da tarefa');
+      return;
+    }
+
+    const newTask: TaskModel = {
+      id: Date.now().toString(),
+      name: taskName,
+      startDate: Date.now(),
+      completeDate: null,
+      interruptDate: null,
+      duration: state.config[nextCycleType],
+      type: nextCycleType,
+    };
+
+    const secondsRemaining = newTask.duration * 60;
+
+    setState(prevState => {
+      return {
+        ...prevState,
+        config: { ...prevState.config },
+        activeTask: newTask,
+        currentCycle: nextCycle, // Conferir
+        secondsRemaining, // Conferir
+        formattedSecondsRemaining: formatSecToMin(secondsRemaining), // Conferir
+        tasks: [...prevState.tasks, newTask],
+      };
+    });
   }
 
-  const newTask: TaskModel = {
-    id: Date.now().toString(),
-    name: taskName,
-    startDate: Date.now(),
-    completeDate: null,
-    interruptDate: null,
-    duration: 1,
-    type: 'workTime',
-  };
+  function handleInterruptTask(e: React.MouseEvent<HTMLButtonElement>) {
+    e.preventDefault();
 
-  const secondsRemaining = newTask.duration * 60;
-
-  setState(prevState => {
-    return {
-      ...prevState,
-      config: { ...prevState.config },
-      activeTask: newTask,
-      currentCycle: 1, // Conferir
-      secondsRemaining, // Conferir
-      formattedSecondsRemaining: '00:00', // Conferir
-      tasks: [...prevState.tasks, newTask],
-    };
-  })
+    setState(prevState => {
+      return { ...prevState, 
+        activeTask: null,
+        secondsRemaining: 0,
+        formattedSecondsRemaining: '00:00',
+        tasks: prevState.tasks.map(task => {
+          if (task.id === prevState.activeTask?.id) {
+            return { ...task, interruptDate: Date.now() };
+          }
+          return task;
+        }),
+      };
+    });
+  }
 
   return (
-    <form onSubmit={handleSubmit} className='form' action=''>
+    <form onSubmit={handleCreateNewTask} className='form' action=''>
         <div className='formRow'>
           <Input
             label='task'
@@ -65,22 +105,37 @@ export function MainForm() {
             type='text'
             placeholder='Digite algo'
             ref={taskNameInput}
+            disabled={!!state.activeTask}
           />
         </div>
 
         <div className='formRow'>
           <p>25</p>
         </div>
-
-        <div className='formRow'>
-          <Cycles />
-        </div>
-
-        <div className='formRow'>
-          <DefaultButton icon={<PlayCircleIcon />} />
-        </div>
-
-        <button type='button'>Submit</button>
+        {!state.activeTask && (
+          <div className='formRow'>
+            <Cycles />
+          </div>
+        )}
+        {!state.activeTask ? (
+          <div className='formRow'>
+            <DefaultButton 
+            type='submit' 
+            icon={<PlayCircleIcon />} 
+            key='play' 
+            /> 
+          </div>  
+        ) : (
+          <div className='formRow'>
+            <DefaultButton
+            type='button'
+            onClick={handleInterruptTask} 
+            icon={<StopCircleIcon />}  
+            color='red'
+            key='stop'
+            /> 
+          </div>
+        )}
       </form>
   );
 }
