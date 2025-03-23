@@ -8,37 +8,21 @@ import { PauseCircleIcon, PlayCircleIcon, StopCircleIcon } from 'lucide-react';
 import { getNextCycle } from '../../utils/getNextCycle';
 import { getNextCycleType } from '../../utils/getNextCycleType';
 import { formatSecToMin } from '../../utils/formatSecToMin';
+import { TaskActionTypes } from '../../contexts/TaskContext/taskActions';
+import TimerWorkerManager from '../../workers/TimerWorkerManager';
+import { Tips } from '../Tips';
 
 type actionType = {
 	type: 'Start' | 'stop';
 }
 
 export function MainForm() {
-  const { state, setState } = useTaskContext();
+  const { state, dispatch } = useTaskContext();
   const taskNameInput = useRef<HTMLInputElement>(null);
   
   const nextCycle = getNextCycle(state.currentCycle);
   const nextCycleType = getNextCycleType(nextCycle);
 
-  const [tempo, dispatch] = useReducer(
-	(state, action: actionType) => {
-		switch (action.type) {
-			case 'Start':
-				return {
-					...state,
-					activeTask: action.payload,
-					secondsRemaining: action.payload.duration * 60,
-					formattedSecondsRemaining: formatSecToMin(action.payload.duration * 60),
-				};
-			case 'stop':
-				return {
-					...state,
-					activeTask: null,
-					secondsRemaining: 0,
-					formattedSecondsRemaining: ,
-				};
-		}
-  },state );
 
   function handleCreateNewTask(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -63,37 +47,12 @@ export function MainForm() {
       type: nextCycleType,
     };
 
-    const secondsRemaining = newTask.duration * 60;
-
-    setState(prevState => {
-      return {
-        ...prevState,
-        config: { ...prevState.config },
-        activeTask: newTask,
-        currentCycle: nextCycle, // Conferir
-        secondsRemaining, // Conferir
-        formattedSecondsRemaining: formatSecToMin(secondsRemaining), // Conferir
-        tasks: [...prevState.tasks, newTask],
-      };
-    });
-  }
+	  dispatch({type: TaskActionTypes.START_TASK, payload: newTask});
+	}
 
   function handleInterruptTask(e: React.MouseEvent<HTMLButtonElement>) {
     e.preventDefault();
-
-    setState(prevState => {
-      return { ...prevState, 
-        activeTask: null,
-        secondsRemaining: 0,
-        formattedSecondsRemaining: '00:00',
-        tasks: prevState.tasks.map(task => {
-          if (task.id === prevState.activeTask?.id) {
-            return { ...task, interruptDate: Date.now() };
-          }
-          return task;
-        }),
-      };
-    });
+	  dispatch({type: TaskActionTypes.INTERRUPT_TASK});
   }
 
   return (
@@ -110,13 +69,13 @@ export function MainForm() {
         </div>
 
         <div className='formRow'>
-          <p>25</p>
+          <Tips/>
         </div>
-        {!state.activeTask && (
-          <div className='formRow'>
-            <Cycles />
-          </div>
-        )}
+        
+		<div className='formRow'>
+		<Cycles />
+		</div>
+        
         {!state.activeTask ? (
           <div className='formRow'>
             <DefaultButton 
