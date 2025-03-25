@@ -1,10 +1,8 @@
 import type { TaskStateModel } from '../../models/TaskStateModel';
 import { formatSecToMin } from '../../utils/formatSecToMin';
 import { getNextCycle } from '../../utils/getNextCycle';
-import { getNextCycleType } from '../../utils/getNextCycleType';
-import { TaskActionTypes } from './taskActions';
-import type { TaskActionModel } from './taskActions';
 import { initialTaskState } from './initialTaskState';
+import { type TaskActionModel, TaskActionTypes } from './taskActions';
 
 export function taskReducer(
   state: TaskStateModel,
@@ -40,7 +38,7 @@ export function taskReducer(
       };
     }
     case TaskActionTypes.RESET_STATE: {
-        return {...initialTaskState}; 
+      return { ...initialTaskState };
     }
     case TaskActionTypes.COUNT_DOWN: {
       return {
@@ -65,6 +63,12 @@ export function taskReducer(
           }
           return task;
         }),
+      };
+    }
+    case TaskActionTypes.CHANGE_CONFIG: {
+      return {
+        ...state,
+        config: action.payload,
       };
     }
   }

@@ -59,25 +59,24 @@ export function MainForm() {
 
   return (
     <form onSubmit={handleCreateNewTask} className='form' action=''>
-        <div className='formRow'>
-          <Input
-            label='task'
-            id='meuInput'
-            type='text'
-            placeholder='Digite algo'
-            ref={taskNameInput}
-            disabled={!!state.activeTask}
-          />
-        </div>
+      <div className='formRow'>
+        <Input
+          label='task'
+          id='meuInput'
+          type='text'
+          placeholder='Digite algo'
+          ref={taskNameInput}
+          disabled={!!state.activeTask}
+        />
+      </div>
 
-        <div className='formRow'>
-          <Tips/>
-        </div>
+      <div className='formRow'>
+        <Tips/>
+      </div>
         
-		<div className='formRow'>
-		<Cycles />
-		</div>
-        
+      <div className='formRow'>
+        <Cycles />
+      </div>
         {!state.activeTask ? (
           <div className='formRow'>
             <DefaultButton 
@@ -97,7 +96,7 @@ export function MainForm() {
             /> 
           </div>
         )}
-      </form>
+    </form>
   );
 }
 

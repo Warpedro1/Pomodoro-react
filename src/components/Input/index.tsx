@@ -10,7 +10,7 @@ export function Input({ type, id, label, ...props }: InputProps) {
   return (
     <>
       {label && <label htmlFor={id}>{label}</label>}
-      <input className={styles.input}  {...props}/>
+      <input id={id} type={type} className={styles.input}  {...props}/>
     </>
   );
 }

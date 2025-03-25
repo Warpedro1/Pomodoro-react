@@ -42,9 +42,9 @@ export function Menu() {
       <RouterLink href="/history" className={styles.menuLink}>
         <HistoryIcon />
       </RouterLink>
-      <a href="/settings" className={styles.menuLink}>
+      <RouterLink href="/settings" className={styles.menuLink}>
         <SettingsIcon />
-      </a>
+      </RouterLink>
       <a href="#" className={styles.menuLink} onClick={handleThemeChange}>
         {nextIcon[theme]}
       </a>
