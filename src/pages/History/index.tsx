@@ -28,29 +28,37 @@ export function History() {
       
       <Container>
         <div className={styles.responsiveTable}>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Tarefa</th>
-                        <th>Duraçao</th>
-                        <th>Data</th>
-                        <th>Status</th>
-                        <th>Tipo</th>
-                    </tr>
-                </thead>
-                {state.tasks.map((task) => (
-                    <tbody>
-                        <tr>
-                            <td>{task.name}</td>
-                            <td>{task.duration}</td>
-                            <td>{formatDate(task.startDate)}</td>
-                            <td>{task.interruptDate ? 'Interrompido' : 'Completado'}</td>
-                            <td>{task.type}</td>
-                        </tr>
-                    </tbody>
-                ))}
-        
-            </table>
+          <table>
+            <thead>
+              <tr>
+                <th>Tarefa</th>
+                <th>Duração</th>
+                <th>Data</th>
+                <th>Status</th>
+                <th>Tipo</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {state.tasks.map(task => {
+                const taskTypeDictionary = {
+                  workTime: 'Foco',
+                  shortBreakTime: 'Descanso curto',
+                  longBreakTime: 'Descanso longo',
+                };
+
+                return (
+                  <tr key={task.id}>
+                    <td>{task.name}</td>
+                    <td>{task.duration}min</td>
+                    <td>{formatDate(task.startDate)}</td>
+                    <td>{getTaskStatus(task, state.activeTask)}</td>
+                    <td>{taskTypeDictionary[task.type]}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       </Container>  
     </MainTemplate>
