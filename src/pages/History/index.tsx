@@ -1,0 +1,58 @@
+import { TrashIcon } from "lucide-react";
+import { Container } from "../../components/Container";
+import { DefaultButton } from "../../components/DefaultButton";
+import { Heading } from "../../components/Heading";
+import styles from "./styles.module.css";
+import MainTemplate from "../../templates/MainTemplate";
+import { useTaskContext } from "../../contexts/TaskContext/useTaskContext";
+import { formatDate } from "../../utils/formatDate";
+
+
+  
+export function History() {
+    const { state, dispatch } = useTaskContext();
+
+    return(
+    <MainTemplate>
+      <Container>
+        <Heading><span>Histórico</span>
+        <span className={styles.buttonContainer}>
+            <DefaultButton 
+            color="red"	
+            icon={<TrashIcon />}
+            title="Limpar histórico"
+            />
+        </span>
+        </Heading>
+      </Container>
+      
+      <Container>
+        <div className={styles.responsiveTable}>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tarefa</th>
+                        <th>Duraçao</th>
+                        <th>Data</th>
+                        <th>Status</th>
+                        <th>Tipo</th>
+                    </tr>
+                </thead>
+                {state.tasks.map((task) => (
+                    <tbody>
+                        <tr>
+                            <td>{task.name}</td>
+                            <td>{task.duration}</td>
+                            <td>{formatDate(task.startDate)}</td>
+                            <td>{task.interruptDate ? 'Interrompido' : 'Completado'}</td>
+                            <td>{task.type}</td>
+                        </tr>
+                    </tbody>
+                ))}
+        
+            </table>
+        </div>
+      </Container>  
+    </MainTemplate>
+  ) 
+}

@@ -11,7 +11,21 @@ type TaskContextProviderProps = {
 }
 
 export function TaskContextProvider({ children }: TaskContextProviderProps) {
-  const [state, dispatch] = useReducer(taskReducer,initialTaskState);
+  const [state, dispatch] = useReducer(taskReducer,initialTaskState, () => {
+    const savedState = localStorage.getItem('state');
+
+    if(!savedState) {
+      return initialTaskState;
+    }
+
+    const parsedSavedState = JSON.parse(savedState);
+    return {
+      ...parsedSavedState, 
+      activeTask: null,
+      formattedSecondsRemaining: '00:00',
+      secondsRemaining: 0,
+    };
+  });
   const playBeepRef = useRef<ReturnType<typeof loadBeep>>(null);
 
   const worker = TimerWorkerManager.getInstance();
@@ -29,17 +43,20 @@ export function TaskContextProvider({ children }: TaskContextProviderProps) {
   });
 
   useEffect(() => {
+    localStorage.setItem('state', JSON.stringify(state));
+
     if(!state.activeTask) {
        worker.terminate();
     }
+
+    document.title = state.activeTask ? `${state.formattedSecondsRemaining} - Pomodoro` : 'Pomodoro';
+
     worker.postMessage(state);
   }, [worker, state]);
 
   useEffect(()=> {
     if(state.activeTask && !playBeepRef.current) {
       playBeepRef.current = loadBeep();
-    }else{
-      playBeepRef.current = null;
     }
     
   },[state.activeTask])

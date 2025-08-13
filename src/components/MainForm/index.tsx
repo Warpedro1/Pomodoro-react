@@ -1,22 +1,16 @@
 import { Cycles } from '../Cycles';
 import { DefaultButton } from '../DefaultButton';
-import { useReducer, useRef } from 'react';
+import {  useRef } from 'react';
 import type { TaskModel } from '../../models/TaskModel';
 import { useTaskContext } from '../../contexts/TaskContext/useTaskContext';
 import { Input } from '../Input';
-import { PauseCircleIcon, PlayCircleIcon, StopCircleIcon } from 'lucide-react';
+import {  PlayCircleIcon, StopCircleIcon } from 'lucide-react';
 import { getNextCycle } from '../../utils/getNextCycle';
 import { getNextCycleType } from '../../utils/getNextCycleType';
-import { formatSecToMin } from '../../utils/formatSecToMin';
 import { TaskActionTypes } from '../../contexts/TaskContext/taskActions';
-import TimerWorkerManager from '../../workers/TimerWorkerManager';
 import { Tips } from '../Tips';
 import { showMessage } from '../../adapters/showMessage';
 
-
-type actionType = {
-	type: 'Start' | 'stop';
-}
 
 export function MainForm() {
   const { state, dispatch } = useTaskContext();
@@ -60,6 +54,7 @@ export function MainForm() {
 	  dispatch({type: TaskActionTypes.INTERRUPT_TASK});
     showMessage.dismiss();
     showMessage.info('Tarefa interrompida');
+    
   }
 
   return (

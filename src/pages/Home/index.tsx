@@ -5,7 +5,7 @@ import MainTemplate from "../../templates/MainTemplate";
 
 
   
-export default function Home() {
+export function Home() {
     //const { state, setState } = props;
   return(
     <MainTemplate>

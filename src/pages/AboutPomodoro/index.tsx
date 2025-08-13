@@ -2,6 +2,7 @@
 import { Container } from '../../components/Container';
 import { GenericHtml } from '../../components/GenericHtml';
 import { Heading } from '../../components/Heading';
+import { RouterLink } from '../../components/RouterLink';
 import MainTemplate from '../../templates/MainTemplate';
 
 export function AboutPomodoro() {
@@ -112,7 +113,7 @@ export function AboutPomodoro() {
 
           <p>
             <strong>Pronto pra focar?</strong> Bora lá{' '}
-            <a href='/'>voltar para a página inicial</a> e iniciar seus
+            <RouterLink href='/'>voltar para a página inicial</RouterLink> e iniciar seus
             Pomodoros! 🍅🚀
           </p>
 
